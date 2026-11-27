@@ -1,0 +1,13 @@
+openai
+faiss-cpu
+pypdf
+python-dotenv
+numpy
+fastapi
+uvicorn
+python-multipart
+scikit-learn
+tiktoken
+httpx
+bcrypt
+pyjwt

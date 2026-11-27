@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG Application</title>
+<style>
+  :root {
+    --bg:#f6f6f3; --card:#fff; --inset:#f6f6f3; --fg:#1d1d1b; --muted:#64645d; --line:#e0e0d9;
+    --accent:#2f5bea; --on-accent:#fff; --soft:#e9eefd; --hit:#b83d08; --grid:#e2e2da; color-scheme:light;
+    --f0:#3567d6; --f1:#237a4b; --f2:#7a4bbd; --f3:#0d7787; --f4:#b3306f; --f5:#756600; --f6:#6f7788; --on-file:#fff;
+    --r-panel:12px; --r-control:8px; --r-pill:99px;
+    --t-title:26px; --t-body:15px; --t-small:13px;
+    --s1:4px; --s2:8px; --s3:12px; --s4:16px; --control:40px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#141413; --card:#1e1e1c; --inset:#262624; --fg:#ececea; --muted:#a3a39d; --line:#383834;
+      --accent:#8aa6ff; --on-accent:#10131f; --soft:#272d45; --hit:#ff8a4c; --grid:#3a3a36; color-scheme:dark;
+      --f0:#8aa6ff; --f1:#63c78f; --f2:#bd9cf0; --f3:#5cc6d6; --f4:#f08ab8; --f5:#d3c04a; --f6:#a2aabb; --on-file:#101014; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:var(--t-body)/1.55 system-ui,sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width:1200px; margin:0 auto; padding:32px var(--s4) 64px; }
+  h1 { font-size:var(--t-title); line-height:1.25; margin:0 0 var(--s1); }
+  p { margin:0; }
+  .muted { color:var(--muted); }
+  .small { font-size:var(--t-small); }
+  .error { color:var(--hit); }
+  .hidden { display:none !important; }
+  p[role]:empty { position:absolute; }  /* empty message lines take no gap */
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+  /* controls */
+  button { min-height:var(--control); padding:0 var(--s4); border:1px solid var(--accent); border-radius:var(--r-control); background:var(--accent); color:var(--on-accent); font:inherit; cursor:pointer; }
+  button:disabled { opacity:.45; cursor:default; }
+  button.secondary { background:transparent; border-color:var(--line); color:var(--fg); }
+  button.danger { background:transparent; border-color:var(--hit); color:var(--hit); }
+  button.compact { min-height:32px; padding:0 var(--s3); font-size:var(--t-small); }
+  button.link { background:none; border:0; color:var(--accent); font-size:var(--t-small); }
+  input[type=text], input[type=number], input[type=email], input[type=password] { width:100%; min-width:0; height:var(--control); padding:0 var(--s3); border:1px solid var(--line); border-radius:var(--r-control); background:var(--card); color:var(--fg); font:inherit; }
+  .tag { font-size:var(--t-small); padding:0 10px; border-radius:var(--r-pill); border:1px solid var(--line); color:var(--muted); font-weight:400; overflow-wrap:anywhere; }
+
+  /* layout, panels, expanders, cards */
+  header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:start; gap:var(--s3); }
+  .intro { flex:1 1 420px; max-width:720px; min-width:0; }
+  .account { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s2); }
+  .layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,400px); gap:var(--s4); align-items:start; margin-top:var(--s4); }
+  @media (max-width:900px) { .layout { grid-template-columns:minmax(0,1fr); } }
+  .column, .stack { display:flex; flex-direction:column; gap:var(--s3); min-width:0; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:var(--r-panel); }
+  summary { display:flex; align-items:center; gap:var(--s2); list-style:none; cursor:pointer; overflow-wrap:anywhere; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:"+"; margin-left:auto; flex:none; width:1em; text-align:center; font-size:20px; line-height:1; color:var(--muted); }
+  details[open] > summary::after { content:"\2212"; }
+  .panel > summary { padding:var(--s3) var(--s4); font-weight:600; }
+  .panel[open] > summary { border-bottom:1px solid var(--line); }
+  .body { display:flex; flex-direction:column; gap:var(--s3); padding:var(--s4); }
+  .card { background:var(--inset); border:1px solid var(--line); border-radius:var(--r-control); padding:var(--s3); overflow-wrap:anywhere; }
+  .disclosure > summary { color:var(--accent); font-size:var(--t-small); padding:var(--s1) 0; }
+
+  /* login */
+  /* landing page: compact map on the left, frosted login card on the right; it fits one screen */
+  #auth { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,290px); grid-template-areas:"map login"; gap:var(--s4); align-items:center; min-height:calc(100vh - 32px); --control:36px; }
+  main:has(> #auth:not(.hidden)) { max-width:1700px; padding-block:var(--s4); }
+  #auth::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; background:
+    radial-gradient(42vw 42vw at 12% 18%, color-mix(in srgb, var(--f0) 28%, transparent), transparent 70%),
+    radial-gradient(38vw 38vw at 55% 95%, color-mix(in srgb, var(--f2) 24%, transparent), transparent 70%),
+    radial-gradient(34vw 34vw at 92% 20%, color-mix(in srgb, var(--f3) 22%, transparent), transparent 70%); }
+  #auth .panel { grid-area:login; background:color-mix(in srgb, var(--card) 70%, transparent); border-color:color-mix(in srgb, var(--fg) 10%, transparent); box-shadow:0 12px 40px #0000001f; -webkit-backdrop-filter:blur(18px) saturate(1.4); backdrop-filter:blur(18px) saturate(1.4); }
+  #auth .body { padding:var(--s4); gap:var(--s2); }
+  #auth h1 { font-size:20px; }
+  #auth .stack { gap:var(--s2); }
+  .mapside { grid-area:map; display:flex; flex-direction:column; align-items:center; gap:var(--s2); min-width:0; }
+  .mapside a { color:var(--accent); }
+  .diagram { position:relative; display:flex; justify-content:center; width:100%; border-radius:24px; }
+  .diagram::before { content:""; position:absolute; inset:0; border-radius:inherit; background:color-mix(in srgb, var(--card) 28%, transparent); -webkit-backdrop-filter:blur(24px); backdrop-filter:blur(24px);
+    -webkit-mask-image:radial-gradient(closest-side, #000 75%, transparent 135%); mask-image:radial-gradient(closest-side, #000 75%, transparent 135%); }
+  .diagram img { position:relative; display:block; width:100%; height:auto; max-height:calc(100vh - 80px); object-fit:contain; mix-blend-mode:multiply; }
+  @media (prefers-color-scheme: dark) { .diagram img { filter:invert(1) hue-rotate(180deg); mix-blend-mode:screen; } }
+  @media (max-width:900px) {
+    #auth { grid-template-columns:minmax(0,1fr); grid-template-areas:"login" "map"; justify-items:center; align-content:start; }
+    #auth .panel { width:100%; max-width:400px; }
+    .mapside { justify-self:stretch; align-items:stretch; text-align:center; }
+    .diagram { justify-content:flex-start; overflow-x:auto; }
+    .diagram img { flex:none; width:760px; max-height:none; }
+  }
+  @media (prefers-reduced-transparency: reduce) { #auth .panel, .diagram::before { background:var(--card); -webkit-backdrop-filter:none; backdrop-filter:none; } }
+  .center { text-align:center; }
+  .alt { border-top:1px solid var(--line); padding-top:var(--s2); text-align:center; }
+  h2 { font-size:var(--t-body); margin:0; }
+  .switch { display:flex; justify-content:space-between; align-items:center; gap:var(--s3); cursor:pointer; }
+  .switch input { appearance:none; flex:none; position:relative; width:48px; height:26px; margin:0; border:1px solid var(--muted); border-radius:var(--r-pill); background:var(--inset); cursor:pointer; transition:background .15s; }
+  .switch input::before { content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:var(--muted); transition:transform .15s; }
+  .switch input:checked { background:var(--accent); border-color:var(--accent); }
+  .switch input:checked::before { background:var(--on-accent); transform:translateX(22px); }
+  @media (prefers-reduced-motion:reduce) { .switch input, .switch input::before { transition:none; } }
+
+  /* update notices */
+  .badge { padding:0 8px; border-radius:var(--r-pill); background:var(--hit); color:var(--card); font-size:12px; font-weight:700; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .panel > summary.flash { animation:flash 1.4s ease-out; }
+  @keyframes flash { from { background:var(--soft); } to { background:transparent; } }
+  @media (prefers-reduced-motion:reduce) { .panel > summary.flash { animation:none; } }
+
+  /* upload */
+  #drop { display:block; position:relative; padding:24px var(--s4); text-align:center; border:2px dashed var(--line); border-radius:var(--r-control); background:var(--inset); cursor:pointer; }
+  #drop strong { color:var(--accent); }
+  #drop:hover, #drop.over, #drop:focus-within { border-color:var(--accent); background:var(--soft); }
+  #drop.busy { cursor:wait; opacity:.65; }
+  #file { position:absolute; width:1px; height:1px; opacity:0; }
+  #status { overflow-wrap:anywhere; }
+  #status:empty, #files:empty, #messages:empty { display:none; }
+  .docs { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--s2); }
+  #files { display:flex; gap:var(--s2); flex-wrap:wrap; min-width:0; }
+  .settings { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:var(--s3); align-items:end; }
+  label.field { display:flex; flex-direction:column; gap:var(--s1); font-size:var(--t-small); color:var(--muted); }
+
+  /* chat */
+  #messages { display:flex; flex-direction:column; gap:var(--s3); }
+  #empty { text-align:center; padding:24px var(--s2); }
+  .question { align-self:flex-end; max-width:85%; padding:var(--s2) var(--s3); border-radius:var(--r-panel); background:var(--accent); color:var(--on-accent); white-space:pre-wrap; overflow-wrap:anywhere; }
+  .reply { display:flex; flex-direction:column; gap:var(--s2); }
+  .answer { white-space:pre-wrap; overflow-wrap:anywhere; }
+  button.cite { min-height:0; padding:0 6px; margin:0 1px; border:0; border-radius:var(--r-pill); background:var(--soft); color:var(--accent); font-size:var(--t-small); font-weight:600; }
+  .reply button.retry { align-self:flex-start; }
+  .sources:not(:empty) { border-top:1px solid var(--line); padding-top:var(--s2); }
+  .passage { padding:var(--s2) var(--s3); border-left:3px solid var(--line); white-space:pre-wrap; overflow-wrap:anywhere; font-size:var(--t-small); }
+  #composer { position:sticky; bottom:0; display:flex; gap:var(--s2); padding:var(--s2) 0; background:var(--card); }
+
+  /* embedding map */
+  .mapwrap { position:relative; }
+  #map { display:block; width:100%; height:320px; background:var(--inset); border:1px solid var(--line); border-radius:var(--r-control); }
+  #map text { font:700 12px system-ui,sans-serif; }
+  #map .grid { stroke:var(--grid); stroke-width:1; shape-rendering:crispEdges; }
+  #map .pt { cursor:pointer; outline:none; }
+  #map .pt circle { stroke:var(--inset); stroke-width:1.5; }
+  #map .pt.hit circle { stroke:var(--hit); stroke-width:3; }
+  #map .pt text { fill:var(--on-file); pointer-events:none; }
+  #map .pt:hover circle, #map .pt:focus-visible circle { stroke:var(--fg); stroke-width:3; }
+  #map .link { stroke:var(--hit); stroke-width:1; stroke-dasharray:3 4; opacity:.6; }
+  #map .qmark { fill:var(--fg); stroke:var(--inset); stroke-width:1.5; }
+  #map .qlabel { fill:var(--fg); }
+  .f0 { --file:var(--f0); } .f1 { --file:var(--f1); } .f2 { --file:var(--f2); } .f3 { --file:var(--f3); }
+  .f4 { --file:var(--f4); } .f5 { --file:var(--f5); } .f6 { --file:var(--f6); }
+  #map .pt circle { fill:var(--file); }
+  #tip { position:absolute; z-index:2; max-width:260px; padding:var(--s2) var(--s3); background:var(--card); border:1px solid var(--line); border-radius:var(--r-control); box-shadow:0 4px 16px #0003; font-size:var(--t-small); pointer-events:none; overflow-wrap:anywhere; }
+  .legend { display:flex; flex-wrap:wrap; gap:var(--s2) var(--s4); font-size:var(--t-small); }
+  .legend span { display:inline-flex; align-items:center; gap:6px; min-width:0; overflow-wrap:anywhere; }
+  .swatch { flex:none; width:10px; height:10px; border-radius:50%; background:var(--file); }
+  .swatch.hit { display:inline-grid; place-items:center; width:18px; height:18px; background:var(--muted); border:3px solid var(--hit); color:var(--card); font:700 9px system-ui; font-style:normal; }
+  .swatch.query { border-radius:0; background:var(--fg); transform:rotate(45deg); }
+
+  /* scores, passages, users */
+  .score-row { display:flex; justify-content:space-between; gap:var(--s2); font-size:var(--t-small); }
+  .track { height:8px; margin-top:var(--s1); border-radius:var(--r-pill); background:var(--inset); overflow:hidden; }
+  .fill { height:100%; background:var(--hit); }
+  #chunks { max-height:560px; overflow-y:auto; }
+  #chunks .card.selected { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+  .meta { color:var(--muted); font-size:var(--t-small); margin-bottom:var(--s1); }
+  .text { white-space:pre-wrap; font-size:var(--t-small); }
+  .vec { font:12px ui-monospace,monospace; color:var(--muted); margin:var(--s1) 0; }
+  .bars { display:flex; align-items:center; height:44px; gap:2px; }
+  .bar { flex:1; min-width:3px; border-radius:1px; }
+  .user { display:flex; justify-content:space-between; align-items:center; gap:var(--s2); }
+</style>
+</head>
+<body>
+<main>
+  <p id="loading" class="muted">Loading…</p>
+
+  <div id="auth" class="hidden">
+    <section class="panel" aria-labelledby="authTitle">
+      <div class="body">
+        <div class="center">
+          <h1>RAG Application</h1>
+          <p class="muted">A RAG app where a local AI model answers questions about your documents.</p>
+        </div>
+        <h2 id="authTitle">Log in</h2>
+        <p id="notice" class="small" role="status"></p>
+        <form id="authForm" class="stack">
+          <label class="field register">Full name<input type="text" name="full_name" autocomplete="name"></label>
+          <label class="field">Username<input type="text" name="username" autocomplete="username" required></label>
+          <label class="field register">Email<input type="email" name="email" autocomplete="email"></label>
+          <label class="field">Password<input type="password" name="password" required></label>
+          <button id="submit">Log in</button>
+          <p id="authError" class="small error" role="alert"></p>
+        </form>
+        <label class="switch" id="adminSwitch">Admin login<input type="checkbox" role="switch" id="asAdmin" autocomplete="off"></label>
+        <div class="alt"><button type="button" id="switch" class="link">New here? Create an account</button></div>
+        <p class="small muted center">OpenAI is used for search, so your document text and questions are sent to it.</p>
+      </div>
+    </section>
+
+    <div class="mapside">
+      <div class="diagram">
+        <img src="/static/map.svg" width="1040" height="668" alt="How the app works, in four stages. Sign in: your login is checked and you get a private workspace. Ingestion: files are loaded, split into passages, embedded with OpenAI and indexed. Search: your question is embedded and matched to passages. Answer: a local Ollama model writes the answer, showing the cited sources.">
+      </div>
+      <a class="small" href="/architecture.svg" target="_blank" rel="noopener">Open the detailed map</a>
+    </div>
+  </div>
+
+  <div id="app" class="hidden">
+    <header>
+      <div class="intro">
+        <h1>RAG Application</h1>
+        <p>This is a RAG (Retrieval-Augmented Generation) app. It finds the parts of your documents that match your question, and a local AI model writes the answer from them.</p>
+        <p class="small muted">Note: OpenAI is used for the search step, so your document text and questions are sent to OpenAI.</p>
+      </div>
+      <div class="account">
+        <span class="small">Signed in as <strong id="who"></strong></span>
+        <span class="tag" id="role"></span>
+        <button type="button" id="logout" class="secondary compact">Log out</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="column">
+        <details class="panel" id="uploadPanel" open>
+          <summary>Upload documents</summary>
+          <div class="body">
+            <label id="drop">
+              <input type="file" id="file" multiple accept=".pdf,.txt,.md">
+              <strong>Choose files</strong> or drop them here
+              <span class="muted small" style="display:block">Supported: PDF with selectable text, TXT and Markdown (.md). A new upload replaces your current documents.</span>
+            </label>
+            <p id="status" class="small muted" role="status"></p>
+            <div class="docs">
+              <div id="files" aria-label="Loaded documents"></div>
+              <button type="button" id="remove" class="danger compact" disabled>Remove documents</button>
+            </div>
+            <div class="settings">
+              <label class="field">Context size (passages per question)<input type="number" id="k" value="5" min="1" max="50"></label>
+              <label class="field">Passage size (characters)<input type="number" id="size" value="500" min="50" step="50"></label>
+              <label class="field">Overlap (characters)<input type="number" id="overlap" value="100" min="0" step="10"></label>
+            </div>
+            <p class="muted small">Context size applies to your next question; more passages mean slower answers. Passage size and overlap apply to your next upload. Your documents are removed when you log out.</p>
+          </div>
+        </details>
+
+        <details class="panel" id="chatPanel" open>
+          <summary>Chat</summary>
+          <div class="body">
+            <div id="messages" aria-live="polite"></div>
+            <p id="empty" class="muted"></p>
+            <form id="composer">
+              <input type="text" id="q" aria-label="Your question" autocomplete="off" disabled>
+              <button id="ask" disabled>Ask</button>
+            </form>
+            <p class="muted small">Each question is answered on its own. Check important answers against the sources.</p>
+          </div>
+        </details>
+      </div>
+
+      <aside class="column" aria-label="Details">
+        <details class="panel" id="mapPanel">
+          <summary>Passage map</summary>
+          <div class="body">
+            <p class="muted small no-docs">Add a document to see the map.</p>
+            <div class="stack needs-docs">
+              <div class="mapwrap">
+                <svg id="map" role="group" aria-label="Map of passages"></svg>
+                <div id="tip" class="hidden" role="tooltip"></div>
+              </div>
+              <div class="legend" id="legend"></div>
+              <h2>How to read this</h2>
+              <ul class="plain small">
+                <li>Each dot is one passage from your documents.</li>
+                <li>Dots near each other usually talk about similar things.</li>
+                <li>Numbered dots were picked for your question. 1 matched best.</li>
+                <li>This is a simplified picture, so trust the numbers over distance. Up, down, left and right have no meaning.</li>
+              </ul>
+              <p class="muted small" id="mapNote"></p>
+            </div>
+          </div>
+        </details>
+
+        <details class="panel" id="scoresPanel">
+          <summary>Match scores</summary>
+          <div class="body"><div id="scores" class="stack"></div></div>
+        </details>
+
+        <details class="panel" id="passagesPanel">
+          <summary>Your passages <span class="tag" id="count"></span></summary>
+          <div class="body">
+            <p class="muted small no-docs">Add a document to see its passages.</p>
+            <div id="chunks" class="stack needs-docs"></div>
+          </div>
+        </details>
+
+        <details class="panel" id="usersPanel">
+          <summary>Users</summary>
+          <div class="body">
+            <p id="usersError" class="small error" role="alert"></p>
+            <div id="users" class="stack"></div>
+          </div>
+        </details>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let me = null, chunks = [], matches = new Map(), queryXY = null, latestHits = null, busy = false, userSnapshot = null;
+
+function esc(s) { return s.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+async function api(url, opts) {
+  let r;
+  try { r = await fetch(url, opts); }
+  catch { throw new Error("Cannot reach the app server. Check that it is still running."); }
+  if (r.status === 204) return null;
+  const j = await r.json().catch(() => null);
+  if (r.status === 401 && me) return restart("Your session expired. Please log in again.");
+  if (!r.ok) {
+    const d = j?.detail;
+    const message = Array.isArray(d) ? d.map(x => `${x.loc.at(-1)}: ${x.msg}`).join(", ") : d;
+    throw Object.assign(new Error(message || `Something went wrong on the server (error ${r.status}). See the terminal for details.`), { status: r.status });
+  }
+  if (!j) throw new Error("The server sent an unreadable reply.");
+  return j;
+}
+// Reloading is the surest way to leave nothing from the previous session on screen.
+function restart(notice) {
+  me = null;
+  $("app").classList.add("hidden");
+  try { sessionStorage.setItem("notice", notice); } catch {}
+  location.reload();
+  return new Promise(() => {});  // the page is going away
+}
+const postJSON = (url, body) => api(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+function setStatus(msg, isError) {
+  $("status").textContent = msg;
+  $("status").className = "small " + (isError ? "error" : "muted");
+}
+
+function setBusy(value) {
+  busy = value;
+  const ready = chunks.length > 0;
+  $("file").disabled = busy;
+  $("drop").classList.toggle("busy", busy);
+  $("q").disabled = !ready;
+  $("ask").disabled = busy || !ready;
+  $("q").placeholder = ready ? "Ask a question about your documents" : "Add a document first";
+  $("remove").disabled = busy || !ready;
+  $("logout").disabled = busy;
+  document.querySelectorAll(".retry").forEach(b => b.disabled = busy);
+}
+
+function showDocuments(data) {
+  chunks = data.chunks; matches = new Map(); queryXY = null; latestHits = null;
+  for (const id of ["chatPanel", "mapPanel", "scoresPanel", "passagesPanel"]) clearUpdate($(id));
+  $("messages").replaceChildren();
+  $("scores").replaceChildren(el("p", "small muted", "Ask a question to see how closely each passage matched."));
+  const names = [...new Set(chunks.map(c => c.source))];
+  $("files").replaceChildren(...names.map(n => el("span", "tag", n)));
+  $("empty").textContent = chunks.length ? "Your documents are ready. What would you like to know?" : "No documents yet. Add one above to start asking.";
+  $("empty").classList.remove("hidden");
+  document.querySelectorAll(".no-docs").forEach(n => n.classList.toggle("hidden", chunks.length > 0));
+  document.querySelectorAll(".needs-docs").forEach(n => n.classList.toggle("hidden", !chunks.length));
+  renderChunks(); drawMap();
+}
+const noDocuments = { chunks: [] };
+
+/* ---------- update notices ---------- */
+function markUpdated(panel) {
+  const head = panel.querySelector(":scope > summary");
+  if (panel.open) {
+    head.classList.remove("flash"); void head.offsetWidth; head.classList.add("flash");  // restart the animation
+  } else if (!head.querySelector(".badge")) {
+    const badge = el("span", "badge", "New");
+    badge.append(el("span", "sr", " content"));
+    head.append(badge);
+  }
+}
+function clearUpdate(panel) { panel.querySelector(":scope > summary .badge")?.remove(); }
+document.querySelectorAll("details.panel").forEach(p => p.addEventListener("toggle", () => { if (p.open) clearUpdate(p); }));
+
+/* ---------- upload ---------- */
+async function upload(fileList) {
+  const files = [...fileList];
+  if (busy || !files.length) return;
+  const bad = files.find(f => !/\.(pdf|txt|md)$/i.test(f.name));
+  if (bad) return setStatus(`"${bad.name}" can't be used. Supported files are PDF, TXT and Markdown (.md). Save Word files as PDF or text first.`, true);
+  // check here because a rejected upload would still clear the current documents
+  const size = Number($("size").value), overlap = Number($("overlap").value);
+  if (!(Number.isInteger(size) && Number.isInteger(overlap) && size > 0 && overlap >= 0 && overlap < size))
+    return setStatus("Overlap must be smaller than the passage size, using whole numbers.", true);
+  const fd = new FormData();
+  for (const f of files) fd.append("files", f);
+  fd.append("chunk_size", $("size").value); fd.append("overlap", $("overlap").value);
+  setBusy(true); setStatus(`Reading ${files.length === 1 ? files[0].name : files.length + " files"}…`);
+  try {
+    const j = await api("/ingest", { method: "POST", body: fd });
+    showDocuments(j);
+    markUpdated($("mapPanel")); markUpdated($("passagesPanel"));
+    setStatus(`Ready. Added ${files.length === 1 ? "1 file" : files.length + " files"}.`);
+  } catch (e) {
+    setStatus("Upload failed. " + e.message, true);
+    // a failed upload can leave the server's index empty, so show what it really holds
+    try { showDocuments(await api("/chunks")); } catch {}
+  }
+  setBusy(false);
+}
+
+$("file").onchange = async e => { await upload(e.target.files); e.target.value = ""; };
+for (const type of ["dragover", "drop"]) window.addEventListener(type, e => e.preventDefault());
+$("drop").addEventListener("dragover", () => $("drop").classList.add("over"));
+$("drop").addEventListener("dragleave", () => $("drop").classList.remove("over"));
+$("drop").addEventListener("drop", e => { $("drop").classList.remove("over"); upload(e.dataTransfer.files); });
+
+$("remove").onclick = async () => {
+  if (busy || !confirm("Remove all your documents? The chat will be cleared too.")) return;
+  setBusy(true); setStatus("Removing…");
+  try {
+    await api("/documents", { method: "DELETE" });
+    showDocuments(noDocuments);
+    setStatus("Documents removed.");
+  } catch (e) { setStatus("Could not remove the documents. " + e.message, true); }
+  setBusy(false);
+};
+
+/* ---------- chat ---------- */
+$("composer").onsubmit = async e => {
+  e.preventDefault();
+  const question = $("q").value.trim();
+  if (busy || !question || !chunks.length) return;
+  const asked = el("div", "question", question);
+  const reply = { box: el("div", "card reply"), text: el("div", "answer"), note: el("div", "small muted"), sources: el("div", "sources") };
+  reply.box.append(reply.text, reply.note, reply.sources);
+  $("empty").classList.add("hidden");
+  $("messages").append(asked, reply.box);
+  $("q").value = "";
+  asked.scrollIntoView({ behavior: "smooth", block: "start" });
+  await respond(question, reply);
+};
+
+async function respond(question, reply, hits) {
+  setBusy(true);
+  reply.box.querySelector(".retry")?.remove();
+  reply.text.className = "answer muted";
+  reply.note.textContent = "";
+  const started = Date.now();
+  let timer;
+  try {
+    if (!hits) {
+      reply.text.textContent = "Searching your documents…";
+      const j = await postJSON("/query", { query: question, k: +$("k").value });
+      hits = j.hits;
+      matches = new Map(hits.map((h, i) => [h.chunk.id, { rank: i + 1, score: h.score }])); queryXY = j.query_xy;
+      latestHits = hits;
+      renderScores(question, hits); drawMap();
+      markUpdated($("mapPanel")); markUpdated($("scoresPanel"));
+    }
+    reply.text.textContent = "Writing an answer…";
+    reply.note.setAttribute("aria-hidden", "true");  // don't announce every tick
+    timer = setInterval(() => reply.note.textContent = `${Math.round((Date.now() - started) / 1000)} s`, 1000);
+    const j = await postJSON("/answer", { query: question, chunk_ids: hits.map(h => h.chunk.id) });
+    reply.text.className = "answer";
+    const cited = renderAnswer(reply, j.answer || "The model returned an empty answer.", hits.length);
+    renderSources(reply.sources, hits, cited);
+    reply.note.textContent = `Answered in ${j.seconds.toFixed(1)} s`;
+    markUpdated($("chatPanel"));
+    if (hits === latestHits && cited.size) { renderScores(question, hits, cited); markUpdated($("scoresPanel")); }
+  } catch (e) {
+    reply.text.className = "answer error";
+    reply.text.textContent = e.message;
+    reply.note.textContent = "";
+    const retry = el("button", "retry compact", "Try again");
+    retry.type = "button";
+    retry.onclick = () => { if (!busy) respond(question, reply, hits); };
+    reply.text.after(retry);
+  } finally {
+    clearInterval(timer);
+    reply.note.removeAttribute("aria-hidden");
+    setBusy(false);
+  }
+}
+
+function renderSources(box, hits, cited) {
+  if (!cited.size) return box.replaceChildren(el("div", "small muted", "This answer didn't cite a source."));
+  box.replaceChildren(el("div", "small muted", "Sources cited"), ...[...cited].sort((a, b) => a - b).map(n => {
+    const chunk = hits[n - 1].chunk, d = el("details", "disclosure");
+    d.dataset.n = n;
+    d.append(el("summary", "", `[${n}] ${chunk.source}, page ${chunk.page}`), el("div", "passage", chunk.text));
+    return d;
+  }));
+}
+
+// "1, 3-5" -> [1, 3, 4, 5]
+function citedNumbers(text) {
+  return text.split(",").flatMap(part => {
+    const [from, to = from] = part.split(/[-–]/).map(Number);
+    return to >= from && to - from < 50 ? Array.from({ length: to - from + 1 }, (_, i) => from + i) : [from, to];
+  });
+}
+
+// Model text only ever goes in as text nodes; citations like [1], [1, 2] or [1-3] become buttons.
+// Returns the numbers of the passages the answer cites.
+function renderAnswer(reply, answer, total) {
+  const cited = new Set(), nodes = [];
+  answer.split(/\[(\s*\d+(?:\s*[,\-–]\s*\d+)*\s*)\]/).forEach((part, i) => {
+    if (i % 2 === 0) return nodes.push(part);
+    for (const n of citedNumbers(part)) {
+      if (n < 1 || n > total) { nodes.push(`[${n}]`); continue; }
+      cited.add(n);
+      const b = el("button", "cite", n);
+      b.type = "button";
+      b.setAttribute("aria-label", `Show source ${n}`);
+      b.onclick = () => {
+        const source = reply.sources.querySelector(`details[data-n="${n}"]`);
+        source.open = true;
+        source.scrollIntoView({ behavior: "smooth", block: "center" });
+        source.firstChild.focus({ preventScroll: true });
+      };
+      nodes.push(b);
+    }
+  });
+  reply.text.replaceChildren(...nodes);
+  return cited;
+}
+
+/* ---------- side panels ---------- */
+function renderScores(question, hits, cited = new Set()) {
+  $("scores").replaceChildren(
+    el("p", "small muted", `How well each picked passage matched "${question}". Closer to 1 is a better match.`),
+    ...hits.map((h, i) => {
+      const row = el("div"), head = el("div", "score-row"), track = el("div", "track"), fill = el("div", "fill");
+      head.append(el("span", "", `${i + 1}. ${h.chunk.source}, page ${h.chunk.page}, passage #${h.chunk.id}`), el("strong", "", h.score.toFixed(3)));
+      fill.style.width = `${Math.max(0, Math.min(1, h.score)) * 100}%`;
+      if (cited.has(i + 1)) head.firstChild.append(" ", el("span", "tag", "cited"));
+      track.append(fill); row.append(head, track);
+      return row;
+    }));
+}
+
+function metaLine(c) {
+  return `#${c.id} · ${esc(c.source)} · page ${c.page} · offset ${c.start} · ${c.n_chars} chars · ${c.n_tokens} tokens`;
+}
+
+function renderBars(preview) {
+  const m = Math.max(...preview.map(Math.abs), 1e-9);
+  return `<div class="bars">` + preview.map(v => {
+    const h = Math.max(2, Math.abs(v) / m * 20);
+    return `<div class="bar" title="${v}" style="height:${h}px;background:${v >= 0 ? "var(--accent)" : "var(--hit)"};align-self:${v >= 0 ? "flex-end" : "flex-start"};margin-top:${v >= 0 ? 0 : 22}px"></div>`;
+  }).join("") + `</div>`;
+}
+
+function renderChunks() {
+  $("count").textContent = chunks.length + (chunks.length === 1 ? " passage" : " passages");
+  $("chunks").innerHTML = chunks.map(c => `
+    <div class="card" id="chunk-${c.id}" tabindex="-1">
+      <div class="meta">${metaLine(c)}</div>
+      <div class="text">${esc(c.text)}</div>
+      <details class="disclosure"><summary>Embedding vector (${c.embedding.dim} dims)</summary>
+        <div class="vec">norm = ${c.embedding.norm.toFixed(4)} · min = ${c.embedding.min.toFixed(4)} · max = ${c.embedding.max.toFixed(4)}</div>
+        <div class="vec">first 16 values: [${c.embedding.preview.join(", ")}, …]</div>
+        ${renderBars(c.embedding.preview)}
+      </details>
+    </div>`).join("");
+}
+
+function showPassage(id) {
+  $("passagesPanel").open = true;
+  document.querySelector("#chunks .selected")?.classList.remove("selected");
+  const card = $(`chunk-${id}`);
+  card.classList.add("selected");
+  card.scrollIntoView({ behavior: "smooth", block: "center" });
+  card.focus({ preventScroll: true });
+}
+
+function svg(tag, attrs, text) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function showTip(c, x, y) {
+  const tip = $("tip"), match = matches.get(c.id);
+  tip.replaceChildren(
+    el("strong", "", `${c.source}, page ${c.page}`),
+    el("div", "muted", `Passage #${c.id}` + (match ? ` · match ${match.rank} · similarity ${match.score.toFixed(3)}` : "")),
+    el("div", "", c.text.length > 140 ? c.text.slice(0, 140) + "…" : c.text));
+  tip.classList.remove("hidden");
+  const W = $("map").clientWidth;
+  tip.style.left = `${Math.max(0, Math.min(x + 12, W - tip.offsetWidth))}px`;
+  tip.style.top = `${y + 12 + tip.offsetHeight > $("map").clientHeight ? Math.max(0, y - 12 - tip.offsetHeight) : y + 12}px`;
+}
+
+function fileClasses() {
+  return new Map([...new Set(chunks.map(c => c.source))].map((name, i) => [name, `f${Math.min(i, 6)}`]));
+}
+
+function renderLegend(files) {
+  const item = (swatch, label) => { const s = el("span"); s.append(swatch, label); return s; };
+  const names = [...files.keys()];
+  const entries = names.slice(0, 6).map(n => item(el("i", `swatch ${files.get(n)}`), n));
+  if (names.length > 6) entries.push(item(el("i", "swatch f6"), "Other files"));
+  $("legend").replaceChildren(...entries,
+    item(el("i", "swatch hit", "1"), "Picked for your question"),
+    item(el("i", "swatch query"), "Your question"));
+}
+
+function drawMap() {
+  const map = $("map");
+  $("tip").classList.add("hidden");
+  if (!chunks.length) return;
+  const files = fileClasses();
+  renderLegend(files);
+  if (!$("mapPanel").open) return;  // a closed panel has no size
+  const W = map.clientWidth, H = map.clientHeight, pad = 28, cell = 40;
+  const pts = chunks.map(c => c.xy).concat(queryXY ? [queryXY] : []);
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  // one scale for both axes, so on-screen distances match the projected distances
+  const fit = Math.min((W - 2 * pad) / (x1 - x0), (H - 2 * pad) / (y1 - y0));
+  const scale = Number.isFinite(fit) ? fit : 1;
+  const sx = v => W / 2 + (v - (x0 + x1) / 2) * scale;
+  const sy = v => H / 2 - (v - (y0 + y1) / 2) * scale;
+
+  map.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  map.replaceChildren();
+  for (let x = (W / 2) % cell; x < W; x += cell) map.append(svg("line", { class: "grid", x1: x, y1: 0, x2: x, y2: H }));
+  for (let y = (H / 2) % cell; y < H; y += cell) map.append(svg("line", { class: "grid", x1: 0, y1: y, x2: W, y2: y }));
+  if (queryXY) for (const c of chunks) if (matches.has(c.id))
+    map.append(svg("line", { class: "link", x1: sx(queryXY[0]), y1: sy(queryXY[1]), x2: sx(c.xy[0]), y2: sy(c.xy[1]) }));
+
+  // matches are drawn last (best on top) so other points never hide them
+  const order = [...chunks].sort((a, b) => (matches.get(b.id)?.rank ?? 1e9) - (matches.get(a.id)?.rank ?? 1e9));
+  for (const c of order) {
+    const match = matches.get(c.id), x = sx(c.xy[0]), y = sy(c.xy[1]);
+    const point = svg("g", { class: `pt ${files.get(c.source)}${match ? " hit" : ""}`, tabindex: 0, role: "button",
+      "aria-label": `Passage ${c.id}, ${c.source}, page ${c.page}${match ? `, match ${match.rank}` : ""}` });
+    point.append(svg("circle", { cx: x, cy: y, r: match ? 11 : 6 }));
+    if (match) point.append(svg("text", { x, y: y + 4, "text-anchor": "middle" }, match.rank));
+    point.onmouseenter = point.onfocus = () => showTip(c, x, y);
+    point.onmouseleave = point.onblur = () => $("tip").classList.add("hidden");
+    point.onclick = () => showPassage(c.id);
+    point.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showPassage(c.id); } };
+    map.append(point);
+  }
+  if (queryXY) {
+    const x = sx(queryXY[0]), y = sy(queryXY[1]), end = x > W - 100;
+    map.append(
+      svg("path", { class: "qmark", d: `M${x} ${y - 9}L${x + 9} ${y}L${x} ${y + 9}L${x - 9} ${y}Z` }),
+      svg("text", { class: "qlabel", x: x + (end ? -13 : 13), y: y - 8, "text-anchor": end ? "end" : "start" }, "Your question"));
+  }
+  $("mapNote").textContent = chunks.length < 2
+    ? "Add more text to see how passages spread out. Select a dot to read its passage."
+    : "Select a dot to read its passage.";
+}
+
+$("mapPanel").addEventListener("toggle", drawMap);
+window.addEventListener("resize", drawMap);
+
+/* ---------- users ---------- */
+const snapshot = users => JSON.stringify(users.map(u => [u.id, u.full_name, u.role]).sort());
+
+function renderUsers(users) {
+  userSnapshot = snapshot(users);
+  $("users").replaceChildren(...users.map(u => {
+    const row = el("div", "card user"), info = el("div");
+    info.append(el("strong", "", u.full_name), " ", el("span", "tag", u.role),
+      el("div", "small muted", [u.username, u.email].filter(Boolean).join(" · ")));
+    row.append(info);
+    if (me.role === "admin" && u.id !== me.id) {
+      const b = el("button", "danger compact", "Delete");
+      b.type = "button";
+      b.onclick = () => deleteUser(u, b);
+      row.append(b);
+    }
+    return row;
+  }));
+}
+
+async function loadUsers() {
+  $("usersError").textContent = "";
+  try { renderUsers(await api("/auth/users")); }
+  catch (e) { $("usersError").textContent = e.message; }
+}
+
+// A quiet background check: it uses fetch directly so it never reloads the page or logs anyone out.
+async function checkUsers() {
+  try {
+    if (me?.role !== "admin") return;
+    const r = await fetch("/auth/users");
+    if (!r.ok || !me) return;
+    const users = await r.json();
+    if (userSnapshot === null) { userSnapshot = snapshot(users); return; }
+    if (snapshot(users) === userSnapshot) return;
+    renderUsers(users);
+    markUpdated($("usersPanel"));
+  } catch {}
+}
+setInterval(() => { if (me) checkUsers(); }, 30000);
+
+async function deleteUser(user, button) {
+  if (!confirm(`Delete the account "${user.username}" and its documents?`)) return;
+  button.disabled = true;
+  try { await api(`/auth/users/${user.id}`, { method: "DELETE" }); await loadUsers(); }
+  catch (e) { $("usersError").textContent = e.message; button.disabled = false; }
+}
+
+$("usersPanel").addEventListener("toggle", () => { if ($("usersPanel").open) loadUsers(); });
+
+/* ---------- login ---------- */
+let registering = false, loginRole = "user";
+
+
+function showAuthMode() {
+  $("authTitle").textContent = registering ? "Create account" : "Log in";
+  $("submit").textContent = registering ? "Create account" : "Log in";
+  $("switch").textContent = registering ? "I already have an account" : "New here? Create an account";
+  $("adminSwitch").classList.toggle("hidden", registering);
+  $("asAdmin").checked = loginRole === "admin";
+  document.querySelectorAll(".register").forEach(n => {
+    n.classList.toggle("hidden", !registering);
+    n.querySelector("input").required = registering;
+  });
+  const password = $("authForm").elements.password;
+  password.autocomplete = registering ? "new-password" : "current-password";
+  if (registering) password.minLength = 8; else password.removeAttribute("minlength");
+  $("authError").textContent = "";
+}
+
+$("asAdmin").onchange = () => { loginRole = $("asAdmin").checked ? "admin" : "user"; showAuthMode(); };
+$("switch").onclick = () => { registering = !registering; loginRole = "user"; $("notice").textContent = ""; showAuthMode(); };
+
+$("authForm").onsubmit = async e => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target));
+  $("authError").textContent = ""; $("notice").textContent = ""; $("submit").disabled = true;
+  try {
+    if (registering) {
+      await postJSON("/auth/users", data);
+      registering = false; loginRole = "user"; showAuthMode();  // so a retry only logs in
+    }
+    const user = await postJSON("/auth/login", { username: data.username, password: data.password, role: loginRole });
+    e.target.reset();
+    await enter(user);
+  } catch (err) { $("authError").textContent = err.message; }
+  $("submit").disabled = false;
+};
+
+$("logout").onclick = async () => {
+  if (busy || !confirm("Log out? Your uploaded documents will be deleted.")) return;
+  setBusy(true);
+  try {
+    const j = await api("/auth/logout", { method: "POST" });
+    restart(j.documents_removed ? "You are logged out and your documents were removed."
+      : "Your session had already ended, so your documents were kept. Log in to remove them.");
+  } catch (e) { setStatus("Could not log out. " + e.message, true); setBusy(false); }
+};
+
+/* ---------- start ---------- */
+async function enter(user) {
+  me = user;
+  $("auth").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("who").textContent = user.username;
+  $("role").textContent = user.role;
+  $("usersPanel").classList.toggle("hidden", user.role !== "admin");
+  checkUsers();  // remember the starting list, so only later changes are flagged
+  showDocuments(noDocuments);
+  setBusy(true);
+  $("empty").textContent = "Loading your documents…";
+  try {
+    showDocuments(await api("/chunks"));
+  } catch (e) {
+    showDocuments(noDocuments);
+    setStatus(e.message, true);
+  }
+  setBusy(false);
+}
+
+(async () => {
+  let notice = "";
+  try { notice = sessionStorage.getItem("notice") || ""; sessionStorage.removeItem("notice"); } catch {}
+  try {
+    const user = await api("/auth/me");
+    $("loading").classList.add("hidden");
+    await enter(user);
+  } catch (e) {
+    $("loading").classList.add("hidden");
+    $("auth").classList.remove("hidden");
+    showAuthMode();
+    $("notice").textContent = notice;
+    if (e.status !== 401) $("authError").textContent = e.message;
+  }
+})();
+</script>
+</body>
+</html>

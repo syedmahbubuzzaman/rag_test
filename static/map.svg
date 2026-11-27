@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="668" viewBox="0 0 1040 668" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<rect width="1040" height="668" fill="#ffffff"/>
+<text x="4" y="15" font-size="16" font-weight="bold" text-anchor="start" fill="#333">Sign in</text>
+<rect x="2" y="22" width="1036" height="110" rx="12" fill="#f6f7f9" stroke="#c9ced6" stroke-width="1.5"/>
+<text x="4" y="161" font-size="16" font-weight="bold" text-anchor="start" fill="#333">Ingestion</text>
+<rect x="2" y="168" width="1036" height="110" rx="12" fill="#f6f7f9" stroke="#c9ced6" stroke-width="1.5"/>
+<text x="4" y="365" font-size="16" font-weight="bold" text-anchor="start" fill="#333">Search</text>
+<rect x="2" y="372" width="1036" height="110" rx="12" fill="#f6f7f9" stroke="#c9ced6" stroke-width="1.5"/>
+<text x="4" y="511" font-size="16" font-weight="bold" text-anchor="start" fill="#333">Answer</text>
+<rect x="2" y="518" width="1036" height="110" rx="12" fill="#f6f7f9" stroke="#c9ced6" stroke-width="1.5"/>
+<rect x="10" y="30" width="150" height="94" rx="12" fill="#ffffff" stroke="#8a8f98" stroke-width="2"/>
+<text x="85" y="74" font-size="16" font-weight="bold" text-anchor="middle" fill="#222">Browser</text>
+<text x="85" y="98" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#222">Register or log in</text>
+<rect x="184" y="30" width="150" height="94" rx="12" fill="#dbe8ff" stroke="#5b8def" stroke-width="2"/>
+<text x="259" y="74" font-size="16" font-weight="bold" text-anchor="middle" fill="#222">Check login</text>
+<text x="259" y="98" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#222">Password and role</text>
+<path d="M358,41 v72 a75,11 0 0 0 150,0 v-72 a75,11 0 0 0 -150,0 z" fill="#e9e0fa" stroke="#8b6cd0" stroke-width="2"/><ellipse cx="433" cy="41" rx="75" ry="11" fill="#e9e0fa" stroke="#8b6cd0" stroke-width="2"/>
+<text x="433" y="74" font-size="16" font-weight="bold" text-anchor="middle" fill="#222">users.db</text>
+<text x="433" y="98" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#222">Accounts (SQLite)</text>
+<rect x="532" y="30" width="150" height="94" rx="12" fill="#dbe8ff" stroke="#5b8def" stroke-width="2"/>
+<text x="607" y="74" font-size="16" font-weight="bold" text-anchor="middle" fill="#222">Session</text>
+<text x="607" y="98" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#222">1-hour secure cookie</text>
+<rect x="706" y="30" width="150" height="94" rx="12" fill="#dbe8ff" stroke="#5b8def" stroke-width="2"/>
+<text x="781" y="74" font-size="16" font-weight="bold" text-anchor="middle" fill="#222">Workspace</text>
+<text x="781" y="98" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#222">Private index per user</text>
+<rect x="880" y="30" width="150" height="94" rx="12" fill="#dbe8ff" stroke="#5b8def" stroke-width="2"/>
+<text x="955" y="74" font-size="16" font-weight="bold" text-anchor="middle" fill="#222">Delete files</text>
+<text x="955" y="98" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#222">Remove or log out</text>
+<polyline points="160,77.0 184,77.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="334,77.0 358,77.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#a)" marker-start="url(#a)"/>
+<polyline points="508,77.0 532,77.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="682,77.0 706,77.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="880,77.0 856,77.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="10" y="176" width="150" height="94" rx="12" fill="#dbe8ff" stroke="#5b8def" stroke-width="2"/>
+<text x="85" y="220" font-size="16" font-weight="bold" text-anchor="middle" fill="#222">1. Load</text>
+<text x="85" y="244" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#222">PDF, TXT, Markdown</text>
+<rect x="184" y="176" width="150" height="94" rx="12" fill="#dbe8ff" stroke="#5b8def" stroke-width="2"/>
+<text x="259" y="220" font-size="16" font-weight="bold" text-anchor="middle" fill="#222">2. Chunk</text>
+<text x="259" y="244" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#222">500 chars, 100 overlap</text>
+<rect x="358" y="176" width="150" height="94" rx="12" fill="#dbe8ff" stroke="#5b8def" stroke-width="2"/>
+<text x="433" y="220" font-size="16" font-weight="bold" text-anchor="middle" fill="#222">3. Embed</text>
+<text x="433" y="244" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#222">Text to vectors</text>
+<rect x="532" y="176" width="150" height="94" rx="12" fill="#dbe8ff" stroke="#5b8def" stroke-width="2"/>
+<text x="607" y="220" font-size="16" font-weight="bold" text-anchor="middle" fill="#222">4. Index</text>
+<text x="607" y="244" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#222">FAISS, cosine search</text>
+<path d="M706,187 v72 a75,11 0 0 0 150,0 v-72 a75,11 0 0 0 -150,0 z" fill="#e9e0fa" stroke="#8b6cd0" stroke-width="2"/><ellipse cx="781" cy="187" rx="75" ry="11" fill="#e9e0fa" stroke="#8b6cd0" stroke-width="2"/>
+<text x="781" y="220" font-size="16" font-weight="bold" text-anchor="middle" fill="#222">Your index</text>
+<text x="781" y="244" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#222">Saved per user</text>
+<rect x="880" y="176" width="150" height="94" rx="12" fill="#dbe8ff" stroke="#5b8def" stroke-width="2"/>
+<text x="955" y="220" font-size="16" font-weight="bold" text-anchor="middle" fill="#222">5. Map</text>
+<text x="955" y="244" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#222">2D passage map</text>
+<polyline points="160,223.0 184,223.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="334,223.0 358,223.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="508,223.0 532,223.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="682,223.0 706,223.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="856,223.0 880,223.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="10" y="380" width="150" height="94" rx="12" fill="#ffffff" stroke="#8a8f98" stroke-width="2"/>
+<text x="85" y="424" font-size="16" font-weight="bold" text-anchor="middle" fill="#222">A. Ask</text>
+<text x="85" y="448" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#222">Your question</text>
+<rect x="184" y="380" width="150" height="94" rx="12" fill="#dbe8ff" stroke="#5b8def" stroke-width="2"/>
+<text x="259" y="424" font-size="16" font-weight="bold" text-anchor="middle" fill="#222">B. Guard</text>
+<text x="259" y="448" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#222">Logged in, has files</text>
+<rect x="358" y="380" width="150" height="94" rx="12" fill="#dbe8ff" stroke="#5b8def" stroke-width="2"/>
+<text x="433" y="424" font-size="16" font-weight="bold" text-anchor="middle" fill="#222">C. Embed</text>
+<text x="433" y="448" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#222">Question to vector</text>
+<rect x="532" y="380" width="150" height="94" rx="12" fill="#dbe8ff" stroke="#5b8def" stroke-width="2"/>
+<text x="607" y="424" font-size="16" font-weight="bold" text-anchor="middle" fill="#222">D. Search</text>
+<text x="607" y="448" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#222">Top matching passages</text>
+<rect x="706" y="380" width="150" height="94" rx="12" fill="#dbe8ff" stroke="#5b8def" stroke-width="2"/>
+<text x="781" y="424" font-size="16" font-weight="bold" text-anchor="middle" fill="#222">E. Project</text>
+<text x="781" y="448" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#222">Place on the map</text>
+<rect x="880" y="380" width="150" height="94" rx="12" fill="#ffffff" stroke="#8a8f98" stroke-width="2"/>
+<text x="955" y="424" font-size="16" font-weight="bold" text-anchor="middle" fill="#222">F. Matches</text>
+<text x="955" y="448" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#222">Map and scores</text>
+<polyline points="160,427.0 184,427.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="334,427.0 358,427.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="508,427.0 532,427.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="682,427.0 706,427.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="856,427.0 880,427.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="10" y="526" width="150" height="94" rx="12" fill="#ffffff" stroke="#8a8f98" stroke-width="2"/>
+<text x="85" y="570" font-size="16" font-weight="bold" text-anchor="middle" fill="#222">L. Read</text>
+<text x="85" y="594" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#222">Answer and cited sources</text>
+<rect x="184" y="526" width="150" height="94" rx="12" fill="#dbe8ff" stroke="#5b8def" stroke-width="2"/>
+<text x="259" y="570" font-size="16" font-weight="bold" text-anchor="middle" fill="#222">K. Reply</text>
+<text x="259" y="594" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#222">Answer and time</text>
+<rect x="358" y="526" width="150" height="94" rx="12" fill="#e9e0fa" stroke="#8b6cd0" stroke-width="2"/>
+<text x="433" y="570" font-size="16" font-weight="bold" text-anchor="middle" fill="#222">J. Ollama</text>
+<text x="433" y="594" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#222">Local model writes</text>
+<rect x="532" y="526" width="150" height="94" rx="12" fill="#dbe8ff" stroke="#5b8def" stroke-width="2"/>
+<text x="607" y="570" font-size="16" font-weight="bold" text-anchor="middle" fill="#222">I. Prompt</text>
+<text x="607" y="594" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#222">Numbered passages</text>
+<rect x="706" y="526" width="150" height="94" rx="12" fill="#dbe8ff" stroke="#5b8def" stroke-width="2"/>
+<text x="781" y="570" font-size="16" font-weight="bold" text-anchor="middle" fill="#222">H. Look up</text>
+<text x="781" y="594" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#222">Fetch the passages</text>
+<rect x="880" y="526" width="150" height="94" rx="12" fill="#ffffff" stroke="#8a8f98" stroke-width="2"/>
+<text x="955" y="570" font-size="16" font-weight="bold" text-anchor="middle" fill="#222">G. Request</text>
+<text x="955" y="594" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#222">Ask for an answer</text>
+<polyline points="184,573.0 160,573.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="358,573.0 334,573.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="532,573.0 508,573.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="706,573.0 682,573.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="880,573.0 856,573.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<ellipse cx="433" cy="318" rx="100" ry="22" fill="#e9e0fa" stroke="#8b6cd0" stroke-width="2"/>
+<text x="433" y="323" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#222">OpenAI embeddings</text>
+<polyline points="433,270 433,296" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#a)" marker-start="url(#a)"/>
+<polyline points="433,340 433,380" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#a)" marker-start="url(#a)"/>
+<polyline points="781,270 781,318 607,318 607,380" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#a)" stroke-dasharray="7 5"/>
+<polyline points="955,474 955,526" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="4" y="656" font-size="12.5" font-weight="normal" text-anchor="start" fill="#555">White: your browser.  Blue: app code.  Purple: storage and AI models.</text>
+</svg>
